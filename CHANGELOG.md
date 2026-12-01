@@ -1,5 +1,37 @@
 # Changelog
 
+## Configuración · 2026-11-16 y 2026-11-17 — Preview de la landing autorizado y quitado
+
+### Cambios
+
+- `ALLOWED_ORIGINS` sumó temporalmente el preview de la rama `tu2027` de `fluxtro-landing`
+  (`https://fluxtro-landing-git-tu2027-don-5157s-projects.vercel.app`) para probar el cupón desde la landing.
+  Se quitó al día siguiente. Sin cambios de código: las dos revisiones corren el código de `fluxtro-pagos-00012-gij`.
+
+### Desplegado
+
+- 2026-11-16: revisión `fluxtro-pagos-00010-95b`, creada por
+  `gcloud run services update fluxtro-pagos --region us-central1 --project fluxtro-mvp --update-env-vars "ALLOWED_ORIGINS=https://fluxtro.app https://www.fluxtro.app https://fluxtro-landing-git-tu2027-don-5157s-projects.vercel.app"`.
+- 2026-11-17: revisión `fluxtro-pagos-00011-k69`, creada por
+  `gcloud run services update fluxtro-pagos --region us-central1 --project fluxtro-mvp --update-env-vars "ALLOWED_ORIGINS=https://fluxtro.app https://www.fluxtro.app"`.
+  Es la revisión activa.
+
+### Verificado
+
+- Después de cada cambio, `status.traffic` con una sola entrada, `latestRevision: true` y `percent: 100`
+  (`00010-95b` el 2026-11-16, `00011-k69` el 2026-11-17).
+- Cupón de prueba en la fila 2 de `Cupones`: `prueba1`, descuento `3`, producto `Todos`, tope `1`, activo `Si`.
+- 2026-11-16, desde el preview, con "Mi Informe" elegido: "Aplicar" con `prueba1` mostró
+  "Listo, prueba1 te descuenta $3 USD. Pagas $7 USD.".
+- 2026-11-17, `POST /crear-orden` en producción con `carta_tu2027` y el cupón `prueba1`: `{"id":"0NR16754064114336"}`.
+  PayPal Live aceptó la orden con descuento. No se pagó y no se verificó el monto dentro de PayPal.
+- No se hizo ninguna compra real con los productos nuevos ni con cupón.
+
+### Nota sobre la numeración de revisiones
+
+- `00010-95b` y `00011-k69` se crearon después de `00012-gij`: el número de una revisión no sigue el orden en que
+  se crea. Para saber cuál está activa, mirar `status.traffic`, no el número.
+
 ## 1.3 · 2026-11-14
 
 ### Cambios
@@ -67,9 +99,9 @@
 
 - La captura de un pago real de `tu2027`, de `carta_tu2027` y de una compra con cupón. Dependen de la landing
   (specs 3 y 3b). Hasta ahora solo las cubren las pruebas automáticas.
-- Por qué no existen las revisiones `00009` a `00011`: `gcloud run revisions list` del 2026-11-15 muestra
-  `00012-gij` seguida de `00008-vfw`. Se puede buscar en Cloud Logging, registros de auditoría del servicio
-  `fluxtro-pagos` entre el 2026-11-01 y el 2026-11-15.
+- ~~Por qué no existen las revisiones `00009` a `00011`.~~ Resuelto el 2026-11-17: no faltaban revisiones.
+  `00010-95b` y `00011-k69` se crearon después de `00012-gij`; el número no sigue el orden de creación.
+  Ver la entrada de configuración del 2026-11-16 y 2026-11-17.
 
 ## 1.2 · 2026-11-14
 
